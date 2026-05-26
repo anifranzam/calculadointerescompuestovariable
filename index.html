@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Interés Compuesto — Ani Franza M.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --cosmos: #1A0D2E;
+            --violeta-p: #3D1A6E;
+            --violeta-m: #6B3FA0;
+            --dorado: #C9984A;
+            --dorado-l: #E8B86D;
+            --crema: #EDE0C4;
+            --blanco-e: #F5F0FF;
+            --glass: rgba(61, 26, 110, 0.35);
+            --glass-b: rgba(107, 63, 160, 0.18);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Raleway', sans-serif;
+            background: var(--cosmos);
+            color: var(--blanco-e);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── COSMOS BACKGROUND ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 10% 20%, rgba(107, 63, 160, 0.22) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 90% 80%, rgba(61, 26, 110, 0.30) 0%, transparent 55%),
+                radial-gradient(ellipse 40% 40% at 50% 10%, rgba(201, 152, 74, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── STARS ── */
+        .stars {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                radial-gradient(1px 1px at 10% 15%, rgba(245, 240, 255, 0.7) 0%, transparent 100%),
+                radial-gradient(1px 1px at 25% 40%, rgba(245, 240, 255, 0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 40% 8%, rgba(245, 240, 255, 0.8) 0%, transparent 100%),
+                radial-gradient(1px 1px at 55% 30%, rgba(245, 240, 255, 0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 70% 55%, rgba(245, 240, 255, 0.6) 0%, transparent 100%),
+                radial-gradient(1px 1px at 85% 20%, rgba(245, 240, 255, 0.7) 0%, transparent 100%),
+                radial-gradient(1px 1px at 92% 65%, rgba(245, 240, 255, 0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 15% 70%, rgba(245, 240, 255, 0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 32% 85%, rgba(245, 240, 255, 0.6) 0%, transparent 100%),
+                radial-gradient(1px 1px at 60% 78%, rgba(245, 240, 255, 0.5) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 78% 90%, rgba(201, 152, 74, 0.5) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 48% 95%, rgba(201, 152, 74, 0.4) 0%, transparent 100%),
+                radial-gradient(2px 2px at 20% 50%, rgba(245, 240, 255, 0.3) 0%, transparent 100%),
+                radial-gradient(2px 2px at 63% 12%, rgba(245, 240, 255, 0.3) 0%, transparent 100%);
+        }
+
+        /* ── SACRED GEOMETRY SVG ── */
+        .geo-bg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(900px, 100vw);
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 0;
+            animation: geo-spin 90s linear infinite;
+        }
+
+        @keyframes geo-spin {
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        /* ── LAYOUT ── */
+        .wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 20px 80px;
+        }
+
+        /* ── HEADER ── */
+        header {
+            text-align: center;
+            padding: 64px 20px 48px;
+        }
+
+        .header-eyebrow {
+            font-family: 'Raleway', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--dorado);
+            margin-bottom: 16px;
+            opacity: 0.9;
+        }
+
+        header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.2rem, 6vw, 4rem);
+            font-weight: 300;
+            line-height: 1.1;
+            color: var(--blanco-e);
+            letter-spacing: -0.5px;
+            margin-bottom: 16px;
+        }
+
+        header h1 em {
+            font-style: italic;
+            color: var(--dorado-l);
+        }
+
+        header p {
+            font-size: 15px;
+            font-weight: 300;
+            color: rgba(237, 224, 196, 0.75);
+            max-width: 540px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .header-line {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--dorado), transparent);
+            margin: 28px auto 0;
+        }
+
+        /* ── GLASS CARD ── */
+        .card {
+            background: var(--glass);
+            border: 1px solid rgba(201, 152, 74, 0.18);
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 36px 32px;
+            margin-bottom: 24px;
+            transition: border-color 0.3s;
+        }
+
+        .card:hover {
+            border-color: rgba(201, 152, 74, 0.32);
+        }
+
+        .card-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.25rem;
+            font-weight: 400;
+            color: var(--dorado-l);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            font-weight: 400;
+            color: rgba(237, 224, 196, 0.5);
+            margin-bottom: 18px;
+            margin-left: 2px;
+            letter-spacing: 0.3px;
+        }
+
+        .card-title .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--violeta-p), var(--violeta-m));
+            border: 1px solid rgba(201, 152, 74, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Raleway', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--dorado);
+            flex-shrink: 0;
+        }
+
+        /* ── INPUTS ── */
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            background: rgba(26, 13, 46, 0.6);
+            border: 1px solid rgba(107, 63, 160, 0.5);
+            border-radius: 12px;
+            overflow: hidden;
+            flex: 1;
+            min-width: 140px;
+            transition: border-color 0.25s;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--dorado);
+            box-shadow: 0 0 0 3px rgba(201, 152, 74, 0.12);
+        }
+
+        .input-prefix {
+            padding: 0 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--dorado);
+            background: rgba(61, 26, 110, 0.4);
+            height: 48px;
+            display: flex;
+            align-items: center;
+            border-right: 1px solid rgba(107, 63, 160, 0.3);
+            white-space: nowrap;
+        }
+
+        .input-group input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--blanco-e);
+            font-family: 'Raleway', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            padding: 0 16px;
+            height: 48px;
+            min-width: 0;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(245, 240, 255, 0.3);
+        }
+
+        .input-group input[type=number]::-webkit-inner-spin-button {
+            display: none;
+        }
+
+        /* ── TOGGLE ── */
+        .toggle-group {
+            display: flex;
+            background: rgba(26, 13, 46, 0.6);
+            border: 1px solid rgba(107, 63, 160, 0.4);
+            border-radius: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .toggle-group button {
+            padding: 0 18px;
+            height: 48px;
+            border: none;
+            background: transparent;
+            color: rgba(245, 240, 255, 0.5);
+            font-family: 'Raleway', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .toggle-group button.active {
+            background: linear-gradient(135deg, var(--violeta-p), var(--violeta-m));
+            color: var(--dorado-l);
+            font-weight: 600;
+        }
+
+        /* ── PRESET CHIPS ── */
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .chip {
+            padding: 6px 14px;
+            border-radius: 50px;
+            border: 1px solid rgba(107, 63, 160, 0.5);
+            background: rgba(61, 26, 110, 0.25);
+            color: rgba(245, 240, 255, 0.65);
+            font-family: 'Raleway', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover,
+        .chip.active {
+            background: rgba(201, 152, 74, 0.15);
+            border-color: var(--dorado);
+            color: var(--dorado-l);
+        }
+
+        /* ── SCENARIO CARDS ── */
+        .scenarios {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .scenario-card {
+            border: 1px solid rgba(107, 63, 160, 0.4);
+            border-radius: 14px;
+            padding: 18px 16px;
+            cursor: pointer;
+            transition: all 0.25s;
+            background: rgba(26, 13, 46, 0.4);
+            text-align: center;
+        }
+
+        .scenario-card:hover {
+            border-color: rgba(201, 152, 74, 0.5);
+            background: rgba(61, 26, 110, 0.3);
+        }
+
+        .scenario-card.active {
+            border-color: var(--dorado);
+            background: rgba(201, 152, 74, 0.1);
+            box-shadow: 0 0 20px rgba(201, 152, 74, 0.15);
+        }
+
+        .scenario-pct {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.7rem;
+            font-weight: 600;
+            color: var(--dorado-l);
+            display: block;
+            line-height: 1;
+        }
+
+        .scenario-name {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--blanco-e);
+            margin: 6px 0 4px;
+        }
+
+        .scenario-desc {
+            font-size: 11px;
+            color: rgba(245, 240, 255, 0.5);
+            line-height: 1.4;
+        }
+
+        /* ── RETIRO OPTIONS ── */
+        .retiro-opts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .retiro-btn {
+            padding: 8px 18px;
+            border-radius: 50px;
+            border: 1px solid rgba(107, 63, 160, 0.5);
+            background: rgba(61, 26, 110, 0.25);
+            color: rgba(245, 240, 255, 0.65);
+            font-family: 'Raleway', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .retiro-btn.active {
+            background: rgba(201, 152, 74, 0.15);
+}
+
+        /* ── MODAL APORTES ── */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000;
+            display: flex; align-items: center; justify-content: center; padding: 1rem;
+        }
+        .modal-content {
+            background: var(--cosmos); border: 1px solid var(--violeta-m); border-radius: 12px;
+            width: 100%; max-width: 400px; max-height: 80vh; display: flex; flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .modal-header {
+            padding: 1rem; border-bottom: 1px solid rgba(107,63,160,0.3); display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-header h3 { font-size: 1.1rem; margin: 0; color: var(--dorado); }
+        .close-modal { background: transparent; border: none; color: var(--blanco-e); font-size: 1.5rem; cursor: pointer; }
+        .modal-body { padding: 1rem; overflow-y: auto; flex: 1; }
+        .modal-footer { padding: 1rem; border-top: 1px solid rgba(107,63,160,0.3); }
+        
+        .aportes-grid { display: grid; gap: 0.5rem; }
+        .aporte-row { display: flex; align-items: center; gap: 0.5rem; }
+        .aporte-row label { width: 60px; font-size: 0.9rem; color: rgba(245,240,255,0.8); }
+        .aporte-row input { flex: 1; padding: 0.4rem; border-radius: 6px; border: 1px solid rgba(107,63,160,0.5); background: rgba(0,0,0,0.2); color: white; font-family: 'Raleway', sans-serif; }
+
+        /* ── RESPONSIVE ── */
+        .results-card {
+            background: linear-gradient(135deg, rgba(61, 26, 110, 0.5), rgba(26, 13, 46, 0.7));
+            border: 1px solid rgba(201, 152, 74, 0.3);
+            border-radius: 20px;
+            padding: 40px 32px;
+            margin-bottom: 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .results-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(201, 152, 74, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .results-label {
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(237, 224, 196, 0.6);
+            margin-bottom: 10px;
+        }
+
+        .results-headline {
+            font-size: 13px;
+            color: rgba(237, 224, 196, 0.6);
+            margin-bottom: 6px;
+        }
+
+        .results-main {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 600;
+            color: var(--dorado-l);
+            line-height: 1;
+            margin-bottom: 8px;
+            text-shadow: 0 0 40px rgba(201, 152, 74, 0.4);
+        }
+
+        .results-mult {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            font-style: italic;
+            color: rgba(237, 224, 196, 0.7);
+            margin-bottom: 32px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .stat-box {
+            background: rgba(26, 13, 46, 0.5);
+            border: 1px solid rgba(107, 63, 160, 0.35);
+            border-radius: 12px;
+            padding: 16px 12px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(245, 240, 255, 0.45);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--blanco-e);
+        }
+
+        .stat-value.gold {
+            color: var(--dorado-l);
+        }
+
+        /* ── CHARTS ── */
+        .chart-wrap {
+            position: relative;
+            height: 300px;
+            margin-top: 8px;
+        }
+
+        .chart-wrap-donut {
+            position: relative;
+            height: 300px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ── COMPARE TABLE ── */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .compare-box {
+            background: rgba(26, 13, 46, 0.5);
+            border: 2px solid rgba(107, 63, 160, 0.35);
+            border-radius: 14px;
+            padding: 20px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            position: relative;
+        }
+
+        .compare-box:hover {
+            border-color: rgba(201, 152, 74, 0.5);
+            background: rgba(61, 26, 110, 0.3);
+        }
+
+        .compare-box.selected {
+            border-color: var(--dorado);
+            background: rgba(201, 152, 74, 0.08);
+            box-shadow: 0 0 16px rgba(201, 152, 74, 0.2);
+        }
+
+        .compare-box .check-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--dorado);
+            color: var(--cosmos);
+            font-size: 11px;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .compare-box.selected .check-badge {
+            display: flex;
+        }
+
+        .compare-tag {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(245, 240, 255, 0.45);
+            margin-bottom: 4px;
+        }
+
+        .compare-pct {
+            font-size: 12px;
+            color: var(--dorado);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .compare-val {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--blanco-e);
+            line-height: 1;
+        }
+
+        .scenarios-hint {
+            font-size: 12px;
+            color: rgba(237, 224, 196, 0.45);
+            margin-bottom: 14px;
+            font-style: italic;
+        }
+
+        .chart-scenarios-wrap {
+            position: relative;
+            height: 280px;
+            margin-top: 20px;
+        }
+
+        /* ── COMPARE RENT ── */
+        .rent-compare-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .rent-box {
+            background: rgba(26, 13, 46, 0.5);
+            border: 1px solid rgba(107, 63, 160, 0.35);
+            border-radius: 12px;
+            padding: 16px 12px;
+            text-align: center;
+        }
+
+        .rent-box-pct {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(245, 240, 255, 0.45);
+            margin-bottom: 6px;
+        }
+
+        .rent-box-val {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* ── MES A MES TABLE ── */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid rgba(107, 63, 160, 0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead {
+            background: rgba(61, 26, 110, 0.5);
+        }
+
+        thead th {
+            padding: 14px 16px;
+            text-align: right;
+            font-weight: 600;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--dorado);
+            white-space: nowrap;
+        }
+
+        thead th:first-child {
+            text-align: left;
+        }
+
+        tbody tr {
+            border-top: 1px solid rgba(107, 63, 160, 0.15);
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: rgba(107, 63, 160, 0.15);
+        }
+
+        tbody td {
+            padding: 12px 16px;
+            text-align: right;
+            color: rgba(245, 240, 255, 0.8);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        tbody td:first-child {
+            text-align: left;
+            color: rgba(201, 152, 74, 0.8);
+            font-weight: 600;
+        }
+
+        .td-gain {
+            color: #7DD3A8 !important;
+        }
+
+        .td-ret {
+            color: #F4A4A4 !important;
+        }
+
+        /* ── COLLAPSE TOGGLE ── */
+        .collapse-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 16px auto 0;
+            background: transparent;
+            border: 1px solid rgba(107, 63, 160, 0.4);
+            border-radius: 50px;
+            padding: 10px 24px;
+            color: rgba(245, 240, 255, 0.6);
+            font-family: 'Raleway', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .collapse-btn:hover {
+            border-color: var(--dorado);
+            color: var(--dorado-l);
+        }
+
+        /* ── EDUCATION ── */
+        .edu-section {
+            margin-top: 20px;
+        }
+
+        .edu-section h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            font-weight: 400;
+            color: var(--dorado-l);
+            margin-bottom: 16px;
+            line-height: 1.3;
+        }
+
+        .edu-section p {
+            color: rgba(237, 224, 196, 0.7);
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .edu-highlight {
+            background: rgba(201, 152, 74, 0.08);
+            border-left: 3px solid var(--dorado);
+            border-radius: 0 10px 10px 0;
+            padding: 16px 20px;
+            margin: 16px 0;
+            font-size: 14px;
+            color: var(--crema);
+            line-height: 1.7;
+        }
+
+        /* ── ACTION BUTTONS ── */
+        .action-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        .btn-primary {
+            flex: 1;
+            min-width: 140px;
+            padding: 14px 28px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, var(--dorado), var(--dorado-l));
+            color: var(--cosmos);
+            font-family: 'Raleway', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 4px 20px rgba(201, 152, 74, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(201, 152, 74, 0.45);
+        }
+
+        .btn-secondary {
+            flex: 1;
+            min-width: 140px;
+            padding: 14px 28px;
+            border-radius: 50px;
+            border: 1px solid rgba(107, 63, 160, 0.6);
+            background: transparent;
+            color: rgba(245, 240, 255, 0.7);
+            font-family: 'Raleway', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .btn-secondary:hover {
+            border-color: rgba(201, 152, 74, 0.5);
+            color: var(--dorado-l);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(107, 63, 160, 0.2);
+            font-size: 12px;
+            color: rgba(245, 240, 255, 0.35);
+            line-height: 1.7;
+        }
+
+        footer strong {
+            color: rgba(201, 152, 74, 0.6);
+        }
+
+        /* ── DIVIDER ── */
+        .divider {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(201, 152, 74, 0.3), transparent);
+            margin: 8px 0 28px;
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card,
+        .results-card {
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .card:nth-child(2) {
+            animation-delay: 0.05s;
+        }
+
+        .card:nth-child(3) {
+            animation-delay: 0.10s;
+        }
+
+        /* ── RANGE INPUT ── */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            border-radius: 4px;
+            background: rgba(107, 63, 160, 0.4);
+            outline: none;
+            margin-top: 10px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--dorado), var(--dorado-l));
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(201, 152, 74, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 24px 18px;
+            }
+
+            .compare-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .scenarios {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* ── MINI GUIDE ── */
+        .guide-card {
+            background: rgba(201, 152, 74, 0.06);
+            border: 1px solid rgba(201, 152, 74, 0.25);
+            border-radius: 20px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .guide-card:hover {
+            border-color: rgba(201, 152, 74, 0.4);
+        }
+
+        .guide-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .guide-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .guide-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--violeta-p), var(--violeta-m));
+            border: 1px solid rgba(201, 152, 74, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .guide-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: var(--dorado-l);
+        }
+
+        .guide-subtitle {
+            font-size: 12px;
+            color: rgba(237, 224, 196, 0.55);
+            margin-top: 2px;
+        }
+
+        .guide-toggle-icon {
+            color: var(--dorado);
+            font-size: 18px;
+            transition: transform 0.3s;
+            flex-shrink: 0;
+        }
+
+        .guide-toggle-icon.open {
+            transform: rotate(180deg);
+        }
+
+        .guide-body {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(201, 152, 74, 0.15);
+        }
+
+        .guide-body.visible {
+            display: block;
+        }
+
+        .guide-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .guide-step {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .guide-step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(201, 152, 74, 0.15);
+            border: 1px solid rgba(201, 152, 74, 0.35);
+            color: var(--dorado);
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .guide-step-text {
+            font-size: 13px;
+            color: rgba(237, 224, 196, 0.75);
+            line-height: 1.5;
+        }
+
+        .guide-step-text strong {
+            color: var(--dorado-l);
+            font-weight: 600;
+        }
+
+        /* ── SCENARIOS COMPARISON ENHANCED ── */
+        #compare-grid-scenarios {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .guide-tip {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: rgba(107, 63, 160, 0.2);
+            border-radius: 10px;
+            font-size: 12px;
+            color: rgba(237, 224, 196, 0.6);
+            line-height: 1.6;
+        }
+
+        .guide-tip strong {
+            color: rgba(245, 240, 255, 0.8);
+        }
+
+        /* ── FLOATING RESET ── */
+        .fab-reset {
+            position: fixed;
+            bottom: 28px;
+            right: 24px;
+            z-index: 100;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 1px solid rgba(201, 152, 74, 0.4);
+            background: linear-gradient(135deg, var(--violeta-p), var(--cosmos));
+            color: var(--dorado-l);
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(201, 152, 74, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s;
+            backdrop-filter: blur(8px);
+        }
+
+        .fab-reset:hover {
+            transform: scale(1.1) rotate(-20deg);
+            border-color: var(--dorado);
+            box-shadow: 0 6px 28px rgba(201, 152, 74, 0.3);
+        }
+
+        .fab-reset-tooltip {
+            position: fixed;
+            bottom: 90px;
+            right: 24px;
+            z-index: 99;
+            background: var(--cosmos);
+            border: 1px solid rgba(201, 152, 74, 0.3);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: var(--dorado-l);
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(6px);
+            transition: all 0.2s;
+        }
+
+        .fab-reset:hover+.fab-reset-tooltip,
+        .fab-reset:focus+.fab-reset-tooltip {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            .fab-reset {
+                bottom: 20px;
+                right: 16px;
+            }
+
+            .fab-reset-tooltip {
+                right: 76px;
+                bottom: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <!-- Sacred Geometry Background -->
+    <svg class="geo-bg" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="400" cy="400" r="380" stroke="#C9984A" stroke-width="0.8" />
+        <circle cx="400" cy="400" r="250" stroke="#C9984A" stroke-width="0.8" />
+        <circle cx="400" cy="400" r="150" stroke="#C9984A" stroke-width="0.8" />
+        <!-- Flower of life petals -->
+        <circle cx="400" cy="274" r="126" stroke="#C9984A" stroke-width="0.5" />
+        <circle cx="400" cy="526" r="126" stroke="#C9984A" stroke-width="0.5" />
+        <circle cx="290" cy="337" r="126" stroke="#C9984A" stroke-width="0.5" />
+        <circle cx="510" cy="337" r="126" stroke="#C9984A" stroke-width="0.5" />
+        <circle cx="290" cy="463" r="126" stroke="#C9984A" stroke-width="0.5" />
+        <circle cx="510" cy="463" r="126" stroke="#C9984A" stroke-width="0.5" />
+        <!-- Star of David -->
+        <polygon points="400,140 550,400 400,660 250,400" stroke="#C9984A" stroke-width="0.6" fill="none" />
+        <polygon points="400,660 250,400 400,140 550,400" stroke="#C9984A" stroke-width="0.6" fill="none"
+            transform="rotate(60,400,400)" />
+        <!-- Metatron lines -->
+        <line x1="400" y1="20" x2="400" y2="780" stroke="#C9984A" stroke-width="0.3" />
+        <line x1="20" y1="400" x2="780" y2="400" stroke="#C9984A" stroke-width="0.3" />
+        <line x1="90" y1="90" x2="710" y2="710" stroke="#C9984A" stroke-width="0.3" />
+        <line x1="710" y1="90" x2="90" y2="710" stroke="#C9984A" stroke-width="0.3" />
+    </svg>
+
+    <div class="stars"></div>
+
+    <div class="wrap">
+
+        <!-- HEADER -->
+        <header>
+            <p class="header-eyebrow">Ani Franza M. · Inteligencia Emocional &amp; Finanzas</p>
+            <h1>Calculadora de<br><em>Interés Compuesto</em></h1>
+            <p>Proyectá el crecimiento de tu capital mes a mes con el poder del interés compuesto aplicado al trading e
+                inversiones.</p>
+            <div class="header-line"></div>
+        </header>
+
+        <!-- MINI GUIDE -->
+        <div class="guide-card" onclick="toggleGuide()">
+            <div class="guide-header">
+                <div class="guide-header-left">
+                    <div class="guide-icon">✦</div>
+                    <div>
+                        <div class="guide-title">¿Cómo usar esta calculadora?</div>
+                        <div class="guide-subtitle">Tocá para ver el mini manual</div>
+                    </div>
+                </div>
+                <div class="guide-toggle-icon" id="guide-icon">▾</div>
+            </div>
+            <div class="guide-body" id="guide-body">
+                <div class="guide-steps">
+                    <div class="guide-step">
+                        <div class="guide-step-num">1</div>
+                        <div class="guide-step-text"><strong>Capital inicial</strong> — ingresá el monto con el que
+                            querés empezar a invertir.</div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-num">2</div>
+                        <div class="guide-step-text"><strong>Rentabilidad</strong> — el % mensual o anual que estimás
+                            obtener de tus inversiones.</div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-num">3</div>
+                        <div class="guide-step-text"><strong>Plazo</strong> — cuántos meses o años querés proyectar el
+                            crecimiento.</div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-num">4</div>
+                        <div class="guide-step-text"><strong>Aportes</strong> — si sumás capital extra cada mes, ingresalo aquí. Podés configurar montos fijos o variables por mes. </em></div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-num">5</div>
+                        <div class="guide-step-text"><strong>Retiros</strong> — elegí si reinvertís <br>
+                            todo o si retirás un monto <br> fijo o variable, <br> o porcentaje mensual.</div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-num">6</div>
+                        <div class="guide-step-text"><strong>Capitalización</strong> — con qué frecuencia se reinvierten
+                            las ganancias.</div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-num">⚙</div>
+                        <div class="guide-step-text"><strong>Comparar escenarios</strong> — seleccioná qué rentabilidades
+                            querés ver juntas en el gráfico.</div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-num">↺</div>
+                        <div class="guide-step-text"><strong>Reiniciar</strong> — el botón flotante abajo a la derecha
+                            resetea todo a los valores iniciales.</div>
+                    </div>
+                </div>
+                <div class="guide-tip">
+                    <strong>✦ Tip:</strong> podés tipear cualquier valor directamente en los campos, sin limitarte a las
+                    opciones predefinidas. Los resultados se actualizan en tiempo real.
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 1: Capital -->
+        <div class="card">
+            <div class="card-title"><span class="step-num">1</span>Capital inicial</div>
+            <div class="input-row">
+                <div class="input-group" style="max-width:280px">
+                    <span class="input-prefix">USD</span>
+                    <input type="number" id="capital" value="" placeholder="1000">
+                </div>
+            </div>
+            <div class="chips" id="chips-capital">
+                <button class="chip" data-val="500">USD 500</button>
+                <button class="chip" data-val="1000">USD 1.000</button>
+                <button class="chip" data-val="2500">USD 2.500</button>
+                <button class="chip" data-val="5000">USD 5.000</button>
+                <button class="chip" data-val="10000">USD 10.000</button>
+            </div>
+        </div>
+
+        <!-- STEP 2: Rentabilidad -->
+        <div class="card">
+            <div class="card-title"><span class="step-num">2</span>Rentabilidad estimada</div>
+            <div class="input-row">
+                <div class="input-group" style="max-width:220px">
+                    <span class="input-prefix">%</span>
+                    <input type="number" id="rentabilidad" value="" step="0.1" placeholder="5">
+                </div>
+                <div class="toggle-group">
+                    <button class="active" id="btn-mensual" onclick="setRentMode('mensual')">Mensual</button>
+                    <button id="btn-anual" onclick="setRentMode('anual')">Anual</button>
+                </div>
+            </div>
+            <div class="chips" id="chips-rent">
+                <button class="chip" data-val="3">3% mensual</button>
+                <button class="chip" data-val="5">5% mensual</button>
+                <button class="chip" data-val="8">8% mensual</button>
+                <button class="chip" data-val="10">10% mensual</button>
+                <button class="chip" data-val="12.75">12.75% mensual</button>
+            </div>
+        </div>
+
+        <!-- STEP 3: Plazo -->
+        <div class="card">
+            <div class="card-title"><span class="step-num">3</span>Plazo de proyección</div>
+            <div class="input-row">
+                <div class="input-group" style="max-width:220px">
+                    <span class="input-prefix" id="plazo-prefix">MES</span>
+                    <input type="number" id="plazo" value="" placeholder="24">
+                </div>
+                <div class="toggle-group">
+                    <button class="active" id="btn-meses" onclick="setPlazoMode('meses')">Meses</button>
+                    <button id="btn-años" onclick="setPlazoMode('años')">Años</button>
+                </div>
+            </div>
+            <div class="chips" id="chips-plazo">
+                <button class="chip" data-val="6">6 meses</button>
+                <button class="chip" data-val="12">12 meses</button>
+                <button class="chip" data-val="24">24 meses</button>
+                <button class="chip" data-val="36">36 meses</button>
+                <button class="chip" data-val="60">60 meses</button>
+            </div>
+        </div>
+
+        <!-- STEP 4: Aportes -->
+        <div class="card">
+            <div class="card-title"><span class="step-num">4</span>Aporte mensual adicional</div>
+            
+            <div class="toggle-group" style="margin-bottom: 1rem;">
+                <button class="active" id="btn-aporte-fijo" onclick="setAporteMode('fijo')">Fijo</button>
+                <button id="btn-aporte-var" onclick="setAporteMode('variable')">Variable</button>
+            </div>
+
+            <div id="wrap-aporte-fijo">
+                <div class="input-row">
+                    <div class="input-group" style="max-width:280px">
+                        <span class="input-prefix">USD</span>
+                        <input type="number" id="aporte" value="" placeholder="0">
+                    </div>
+                </div>
+                <div class="chips" id="chips-aporte">
+                    <button class="chip" data-val="0">Sin aporte</button>
+                    <button class="chip" data-val="50">USD 50</button>
+                    <button class="chip" data-val="100">USD 100</button>
+                    <button class="chip" data-val="250">USD 250</button>
+                    <button class="chip" data-val="500">USD 500</button>
+                </div>
+                <p style="margin-top: 14px; font-size: 13px; color: rgba(237, 224, 196, 0.65); line-height: 1.6;">Los aportes se agregan al final de cada mes. El primer aporte del Mes 1 no genera interés hasta el Mes 2, tal como usan las calculadoras financieras profesionales.</p>
+            </div>
+
+            <div id="wrap-aporte-var" style="display: none;">
+                <button class="btn-secondary" onclick="openAportesModal()" style="width: 100%; margin-bottom: 0.5rem; justify-content: center; background: rgba(255,255,255,0.05); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--violeta-m); color: white; cursor: pointer;">⚙️ Configurar aportes mes a mes</button>
+                <div style="font-size: 0.85rem; color: var(--dorado); text-align: center; margin-top: 0.5rem;" id="aporte-var-status"></div>
+            </div>
+        </div>
+
+        <!-- STEP 5: Retiros -->
+        <div class="card">
+            <div class="card-title"><span class="step-num">5</span>Estrategia de retiros</div>
+            <div class="retiro-opts">
+                <button class="retiro-btn active" id="rb-reinvertir" onclick="setRetiro('reinvertir')">🔄 Reinvertir todo</button>
+                <button class="retiro-btn" id="rb-monto" onclick="setRetiro('monto')">💸 Monto fijo</button>
+                <button class="retiro-btn" id="rb-pct" onclick="setRetiro('pct')">% Porcentaje</button>
+                <button class="retiro-btn" id="rb-variable" onclick="setRetiro('variable')">⚙️ Variable</button>
+            </div>
+            <div id="retiro-input-wrap" style="display:none">
+                <div class="input-row">
+                    <div class="input-group" style="max-width:280px">
+                        <span class="input-prefix" id="retiro-prefix">USD</span>
+                        <input type="number" id="retiro-val" value="" placeholder="0">
+                    </div>
+                </div>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--dorado); margin-top:6px;" id="retiro-status"></div>
+            <div id="retiro-var-wrap" style="display:none; margin-top: 1rem; text-align: center;">
+                <button class="btn-secondary" onclick="openRetirosModal()" style="width: 100%; margin-bottom: 0.5rem; justify-content: center; background: rgba(255,255,255,0.05); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--violeta-m); color: white; cursor: pointer;">⚙️ Configurar retiros mes a mes</button>
+                <div style="font-size: 0.85rem; color: var(--dorado);" id="retiro-var-status"></div>
+            </div>
+        </div>
+
+        <!-- STEP 6: Capitalización -->
+        <div class="card">
+            <div class="card-title"><span class="step-num">6</span>Frecuencia de capitalización</div>
+            <div class="toggle-group" style="border-radius:12px;width:fit-content">
+                <button class="active" id="cap-mensual" onclick="setCap(1)">Mensual</button>
+                <button id="cap-trimestral" onclick="setCap(3)">Trimestral</button>
+                <button id="cap-semestral" onclick="setCap(6)">Semestral</button>
+                <button id="cap-anual" onclick="setCap(12)">Anual</button>
+            </div>
+        </div>
+
+
+
+        <!-- RESULTS -->
+        <div class="results-card" id="results-card">
+            <div class="results-label">Proyección</div>
+            <div class="results-headline" id="res-headline">Ingresá tus valores para ver la proyección</div>
+            <div class="results-main" id="res-main">—</div>
+            <div class="results-mult" id="res-mult"></div>
+            <div class="divider"></div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Capital inicial</div>
+                    <div class="stat-value" id="st-inicial">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Capital final</div>
+                    <div class="stat-value gold" id="st-final">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Ganancia estimada</div>
+                    <div class="stat-value gold" id="st-ganancia">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Aportes totales</div>
+                    <div class="stat-value" id="st-aportes">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Retiros totales</div>
+                    <div class="stat-value" id="st-retiros">—</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Rentabilidad acumulada</div>
+                    <div class="stat-value gold" id="st-rentabilidad">—</div>
+                </div>
+            </div>
+            <div class="action-row">
+                <button class="btn-primary" onclick="printPDF()">📄 Proyección para imprimir</button>
+            </div>
+        </div>
+        <!-- CHART 1: Crecimiento -->
+        <div class="card">
+            <div class="card-title">📈 Crecimiento del capital</div>
+            <div class="card-subtitle">Capital total, aportes acumulados y ganancia mes a mes</div>
+            <div class="chart-wrap">
+                <canvas id="chartGrowth"></canvas>
+            </div>
+        </div>
+
+        <!-- CHART 2: Con vs Sin interés compuesto -->
+        <div class="card">
+            <div class="card-title">⚡ Comparación: Interés compuesto vs Sin interés</div>
+            <div class="card-subtitle">El poder real de reinvertir tus ganancias</div>
+            <div class="chart-wrap">
+                <canvas id="chartCompare"></canvas>
+            </div>
+        </div>
+
+        <!-- CHART 3: Distribución final -->
+        <div class="card">
+            <div class="card-title">🥧 Distribución final</div>
+            <div class="card-subtitle">De qué está compuesto tu capital final</div>
+            <div class="chart-wrap-donut">
+                <canvas id="chartDonut" style="max-width:300px; max-height:300px;"></canvas>
+            </div>
+        </div>
+
+        <!-- COMPARE SCENARIOS -->
+        <div class="card">
+            <div class="card-title">📊 Compará cómo cambia tu resultado según la rentabilidad mensual</div>
+            <div class="card-subtitle">🔭 Comparación de escenarios</div>
+            <div class="scenarios-hint">Seleccioná hasta 4 escenarios para ver juntos en el gráfico</div>
+            <div class="compare-grid" id="compare-grid-scenarios">
+                <div class="compare-box" id="cmp-box-conservador" onclick="toggleScenarioChart('conservador',2,'#7DD3A8')" style="cursor:pointer">
+                    <div class="check-badge">✓</div>
+                    <div class="compare-tag">Conservador</div>
+                    <div class="compare-pct">2% mensual</div>
+                    <div class="compare-val" id="cmp-conservador">—</div>
+                </div>
+                <div class="compare-box" id="cmp-box-moderado" onclick="toggleScenarioChart('moderado',5,'#E8B86D')" style="cursor:pointer">
+                    <div class="check-badge">✓</div>
+                    <div class="compare-tag">Moderado</div>
+                    <div class="compare-pct">5% mensual</div>
+                    <div class="compare-val" id="cmp-moderado">—</div>
+                </div>
+                <div class="compare-box" id="cmp-box-agresivo" onclick="toggleScenarioChart('agresivo',10,'#F4A4A4')" style="cursor:pointer">
+                    <div class="check-badge">✓</div>
+                    <div class="compare-tag">Agresivo</div>
+                    <div class="compare-pct">10% mensual</div>
+                    <div class="compare-val" id="cmp-agresivo">—</div>
+                </div>
+                <div class="compare-box" id="cmp-box-custom-sc" onclick="if(event.target.tagName !== 'INPUT') toggleCustomScenario()" style="cursor:pointer">
+                    <div class="check-badge">✓</div>
+                    <div class="compare-tag">Personalizado</div>
+                    <div class="compare-pct">
+                        <input type="number" id="custom-sc-pct" placeholder="%" step="0.1" min="0.1" max="100"
+                            oninput="onCustomScPctChange()"
+                            style="width:64px;background:transparent;border:none;border-bottom:1px solid rgba(201,152,74,0.5);color:var(--dorado);font-family:'Raleway',sans-serif;font-size:12px;font-weight:600;text-align:center;outline:none;padding:2px 4px;"> % mensual
+                    </div>
+                    <div class="compare-val" id="cmp-custom-sc">—</div>
+                </div>
+            </div>
+            <div class="chart-scenarios-wrap">
+                <canvas id="chartScenarios"></canvas>
+            </div>
+        </div>
+
+        <!-- MES A MES TABLE -->
+        <div class="card">
+            <div class="card-title">📋 Detalle mes a mes</div>
+            <div class="table-wrap" id="table-short">
+                <table id="detail-table">
+                    <thead>
+                        <tr>
+                            <th>Mes</th>
+                            <th>Capital</th>
+                            <th>Ganancia del mes</th>
+                            <th>Aporte</th>
+                            <th>Retiro</th>
+                            <th>Acumulado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+            <button class="collapse-btn" id="toggle-table" onclick="toggleTable()">Ver evolución completa ▾</button>
+        </div>
+
+        <!-- EDUCATION -->
+        <div class="card edu-section">
+            <h2>¿Por qué el interés compuesto puede transformar tus resultados?</h2>
+            <p>El interés compuesto ocurre cuando las ganancias generadas se reinvierten y empiezan a producir nuevas
+                ganancias. En trading e inversiones, esto permite visualizar cómo una cuenta puede crecer de forma
+                progresiva si existe una estrategia rentable, gestión de riesgo y consistencia en el tiempo.</p>
+            <div class="edu-highlight">
+                <strong>Ejemplo:</strong> USD 1.000 al 10% mensual durante 12 meses no crece de forma lineal, sino
+                exponencial: el resultado final supera los USD 3.138, y cada mes la ganancia es mayor que la anterior.
+            </div>
+            <p><strong>Aclaración sobre Aportes:</strong> Esta calculadora utiliza el estándar de <em>anualidad vencida</em> (aportes a fin de mes). Esto significa que el aporte correspondiente al Mes 1 se integra al finalizar dicho mes, por lo que no genera intereses durante ese período. Recién comienza a generar rendimientos desde el Mes 2 en adelante.</p>
+            <p>Por eso todas las curvas del gráfico arrancan desde <strong>Mes 0</strong> con el capital inicial, y muestran luego cómo crece el valor mes a mes con aportes al cierre del período.</p>
+            <p>Esta calculadora es una herramienta educativa de simulación. Los resultados proyectados no garantizan
+                ganancias futuras. El trading implica riesgo y puede generar pérdidas de capital.</p>
+        </div>
+
+        <!-- PROMO CARD FINANZAS PRO -->
+        <div class="card promo-section" style="text-align: center; border-color: rgba(201,152,74,0.4);">
+            <h2 style="color: var(--dorado); margin-bottom: 0.5rem; font-size: 1.3rem;">¿Te sirvió esta calculadora? 💜</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 0.95rem; line-height: 1.4;">
+                Tenemos un grupo <strong>App Finanzas Pro</strong> (App Finanzas Personales con Propósito), donde comparto herramientas como esta, experiencias o consultas...<br><br>No es obligatorio. Es para quien sienta que le suma hacerlo acompañado.
+            </p>
+            <a href="https://chat.whatsapp.com/HAp5kNDvNJI6mZvGCPNNan?mode=gi_t" target="_blank" class="btn-primary" style="display: inline-block; text-decoration: none; width: auto; padding: 12px 24px;">
+                Unirme a App Finanzas Pro 🚀
+            </a>
+        </div>
+
+    </div><!-- /wrap -->
+
+    <footer>
+        <strong>Ani Franza M.</strong> · Coach Holística e Integral · Córdoba, Argentina<br>
+        Herramienta educativa de simulación · Los resultados no garantizan ganancias futuras
+    </footer>
+
+    <script>
+        // ── STATE ──
+        let rentMode = 'mensual';
+        let plazoMode = 'meses';
+        let retiroMode = 'reinvertir';
+        let capFreq = 1;
+        let tableExpanded = false;
+        let aporteMode = 'fijo';
+        let aportesVariables = [];
+        let retirosVariables = [];
+        let chartGrowth = null;
+        let chartCompare = null;
+        let chartDonut = null;
+        let chartScenarios = null;
+        let lastRows = [];
+
+        // Estado de escenarios seleccionados para el gráfico comparativo
+        let selectedScenarios = {};  // { 'conservador': { pct: 2, color: '#7DD3A8', rows: [] }, ... }
+
+        // ── UTILS ──
+        const fmt = v => {
+            if (Math.abs(v) >= 1e6) return 'USD ' + (v / 1e6).toFixed(2) + 'M';
+            if (Math.abs(v) >= 1e3) return 'USD ' + v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return 'USD ' + v.toFixed(2);
+        };
+        const fmtShort = v => {
+            if (Math.abs(v) >= 1e6) return 'USD ' + (v / 1e6).toFixed(1) + 'M';
+            if (Math.abs(v) >= 1e3) return 'USD ' + Math.round(v).toLocaleString('es-AR');
+            return 'USD ' + Math.round(v);
+        };
+        const $ = id => document.getElementById(id);
+
+        // ── TOOLTIP CONFIG SHARED ──
+        function tooltipConfig() {
+            return {
+                mode: 'index',
+                intersect: false,
+                backgroundColor: 'rgba(26,13,46,0.95)',
+                borderColor: 'rgba(201,152,74,0.4)',
+                borderWidth: 1,
+                titleColor: 'rgba(201,152,74,0.9)',
+                bodyColor: 'rgba(245,240,255,0.85)',
+                padding: 12,
+                cornerRadius: 10,
+                titleFont: { family: 'Raleway', size: 12, weight: '600' },
+                bodyFont: { family: 'Raleway', size: 12 },
+                callbacks: {
+                    label: function(ctx) {
+                        return '  ' + ctx.dataset.label + ': ' + fmtShort(ctx.parsed.y);
+                    }
+                }
+            };
+        }
+
+        function tooltipConfigDonut() {
+            return {
+                backgroundColor: 'rgba(26,13,46,0.95)',
+                borderColor: 'rgba(201,152,74,0.4)',
+                borderWidth: 1,
+                titleColor: 'rgba(201,152,74,0.9)',
+                bodyColor: 'rgba(245,240,255,0.85)',
+                padding: 12,
+                cornerRadius: 10,
+                titleFont: { family: 'Raleway', size: 12, weight: '600' },
+                bodyFont: { family: 'Raleway', size: 12 },
+                callbacks: {
+                    label: function(ctx) {
+                        const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                        const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : '0.0';
+                        return '  ' + ctx.label + ': ' + fmtShort(ctx.parsed) + ' (' + pct + '%)';
+                    }
+                }
+            };
+        }
+
+        // ── BASE CHART OPTIONS ──
+        function baseChartOptions(extraPlugins) {
+            return {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: 'rgba(245,240,255,0.7)',
+                            font: { family: 'Raleway', size: 12 },
+                            usePointStyle: true,
+                            pointStyleWidth: 10
+                        }
+                    },
+                    tooltip: tooltipConfig(),
+                    ...extraPlugins
+                },
+                scales: {
+                    x: {
+                        ticks: { color: 'rgba(245,240,255,0.45)', maxTicksLimit: 12, font: { size: 11 } },
+                        grid: { color: 'rgba(107,63,160,0.15)' }
+                    },
+                    y: {
+                        ticks: { color: 'rgba(245,240,255,0.45)', font: { size: 11 }, callback: v => fmtShort(v) },
+                        grid: { color: 'rgba(107,63,160,0.15)' }
+                    }
+                }
+            };
+        }
+
+        // ── MODES ──
+        function setRentMode(m) {
+            rentMode = m;
+            $('btn-mensual').classList.toggle('active', m === 'mensual');
+            $('btn-anual').classList.toggle('active', m === 'anual');
+            calculate();
+        }
+        function setPlazoMode(m) {
+            plazoMode = m;
+            $('btn-meses').classList.toggle('active', m === 'meses');
+            $('btn-años').classList.toggle('active', m === 'años');
+            $('plazo-prefix').textContent = m === 'meses' ? 'MES' : 'AÑO';
+            const chips = document.querySelectorAll('#chips-plazo .chip');
+            const vals = m === 'meses' ? [6, 12, 24, 36, 60] : [1, 2, 3, 5, 10];
+            const labels = m === 'meses'
+                ? ['6 meses', '12 meses', '24 meses', '36 meses', '60 meses']
+                : ['1 año', '2 años', '3 años', '5 años', '10 años'];
+            chips.forEach((c, i) => {
+                c.dataset.val = vals[i];
+                c.textContent = labels[i];
+                c.classList.remove('active');
+            });
+            calculate();
+        }
+        function setRetiro(m) {
+            retiroMode = m;
+            ['reinvertir', 'monto', 'pct', 'variable'].forEach(k => $('rb-' + k).classList.toggle('active', k === m));
+            $('retiro-input-wrap').style.display = (m === 'monto' || m === 'pct') ? 'block' : 'none';
+            $('retiro-var-wrap').style.display = (m === 'variable') ? 'block' : 'none';
+            $('retiro-prefix').textContent = m === 'pct' ? '%' : 'USD';
+            calculate();
+        }
+        function setCap(f) {
+            capFreq = f;
+            ['mensual', 'trimestral', 'semestral', 'anual'].forEach(id => {
+                const vals = { mensual: 1, trimestral: 3, semestral: 6, anual: 12 };
+                $('cap-' + id).classList.toggle('active', vals[id] === f);
+            });
+            calculate();
+        }
+
+        function setAporteMode(m) {
+            aporteMode = m;
+            $('btn-aporte-fijo').classList.toggle('active', m === 'fijo');
+            $('btn-aporte-var').classList.toggle('active', m === 'variable');
+            $('wrap-aporte-fijo').style.display = m === 'fijo' ? 'block' : 'none';
+            $('wrap-aporte-var').style.display = m === 'variable' ? 'block' : 'none';
+            calculate();
+        }
+
+        // ── MODAL APORTES VARIABLES ──
+        function openAportesModal() {
+            const meses = getMeses();
+            const grid = $('aportes-grid');
+            const saveBtn = $('save-aportes-button');
+            grid.innerHTML = '';
+            if (!meses) {
+                grid.innerHTML = `<div style="color:#fff; padding:1rem;">Ingresá el plazo primero para configurar aportes mes a mes.</div>`;
+                if (saveBtn) saveBtn.disabled = true;
+            } else {
+                for (let i = 0; i < meses; i++) {
+                    const val = aportesVariables[i] || 0;
+                    grid.innerHTML += `
+                        <div class="aporte-row">
+                            <label>Mes ${i + 1}</label>
+                            <input type="number" id="ap-var-${i}" value="${val}" min="0" step="10">
+                        </div>
+                    `;
+                }
+                if (saveBtn) saveBtn.disabled = false;
+            }
+            $('modal-aportes').style.display = 'flex';
+        }
+        function closeAportesModal() { $('modal-aportes').style.display = 'none'; }
+        function saveAportesModal() {
+            const meses = getMeses();
+            if (!meses) { closeAportesModal(); return; }
+            aportesVariables = [];
+            let total = 0;
+            for (let i = 0; i < meses; i++) {
+                const input = $(`ap-var-${i}`);
+                const val = input ? parseFloat(input.value) || 0 : 0;
+                aportesVariables[i] = val;
+                total += val;
+            }
+            $('aporte-var-status').textContent = total > 0 ? `Total aportes proyectados: ${fmtShort(total)}` : 'Sin aportes configurados';
+            closeAportesModal();
+            calculate();
+        }
+
+        function openRetirosModal() {
+            const meses = getMeses();
+            const grid = $('retiros-grid');
+            const saveBtn = $('save-retiros-button');
+            grid.innerHTML = '';
+            if (!meses) {
+                grid.innerHTML = `<div style="color:#fff; padding:1rem;">Ingresá el plazo primero para configurar retiros mensuales variables.</div>`;
+                if (saveBtn) saveBtn.disabled = true;
+            } else {
+                for (let i = 0; i < meses; i++) {
+                    const val = retirosVariables[i] || 0;
+                    grid.innerHTML += `
+                        <div class="aporte-row">
+                            <label>Mes ${i + 1}</label>
+                            <input type="number" id="ret-var-${i}" value="${val}" min="0" step="10">
+                        </div>
+                    `;
+                }
+                if (saveBtn) saveBtn.disabled = false;
+            }
+            $('modal-retiros').style.display = 'flex';
+        }
+        function closeRetirosModal() { $('modal-retiros').style.display = 'none'; }
+        function saveRetirosModal() {
+            const meses = getMeses();
+            if (!meses) { closeRetirosModal(); return; }
+            retirosVariables = [];
+            let total = 0;
+            for (let i = 0; i < meses; i++) {
+                const input = $(`ret-var-${i}`);
+                const val = input ? parseFloat(input.value) || 0 : 0;
+                retirosVariables[i] = val;
+                total += val;
+            }
+            $('retiro-var-status').textContent = total > 0 ? `Total retiros proyectados: ${fmtShort(total)}` : 'Sin retiros configurados';
+            closeRetirosModal();
+            calculate();
+        }
+
+        // ── CORE CALCULATION ──
+        function getMonthlyRate() {
+            const r = parseFloat($('rentabilidad').value) || 0;
+            if (rentMode === 'mensual') return r / 100;
+            return Math.pow(1 + r / 100, 1 / 12) - 1;
+        }
+        function getMeses() {
+            const p = parseInt($('plazo').value) || 0;
+            return plazoMode === 'meses' ? p : p * 12;
+        }
+
+        function runSim(capitalInicial, monthlyRate, meses, aporteMensual, retModo, retiroVal, capFreqMonths) {
+            let capital = capitalInicial;
+            let totalAportes = 0;
+            let totalRetiros = 0;
+            const rows = [];
+            let accGain = 0;
+
+            for (let m = 1; m <= meses; m++) {
+                const capitalInicio = capital;
+                let ganancia = 0;
+                if (m % capFreqMonths === 0) {
+                    ganancia = capital * (Math.pow(1 + monthlyRate, capFreqMonths) - 1);
+                    capital += ganancia;
+                    accGain += ganancia;
+                }
+                
+                let aporte = Array.isArray(aporteMensual) ? (aporteMensual[m-1] || 0) : (aporteMensual || 0);
+                if (!Array.isArray(aporteMensual) && m === 1) aporte = 0; // Fixed aportes start at month 2
+                
+                if (aporte > 0) {
+                    capital += aporte;
+                    totalAportes += aporte;
+                }
+                let retiro = 0;
+                if (retModo === 'monto' && retiroVal > 0) {
+                    retiro = Math.min(retiroVal, capital);
+                    capital -= retiro;
+                    totalRetiros += retiro;
+                } else if (retModo === 'pct' && retiroVal > 0) {
+                    retiro = capital * (retiroVal / 100);
+                    capital -= retiro;
+                    totalRetiros += retiro;
+                } else if (retModo === 'variable' && Array.isArray(retiroVal)) {
+                    retiro = Math.min(retiroVal[m-1] || 0, capital);
+                    if (retiro > 0) {
+                        capital -= retiro;
+                        totalRetiros += retiro;
+                    }
+                }
+                rows.push({ mes: m, capital, capitalInicio, ganancia, aporte, retiro });
+            }
+            return { capitalFinal: capital, totalAportes, totalRetiros, rows, accGain };
+        }
+
+        function calculate() {
+            const cap0 = parseFloat($('capital').value) || 0;
+            const rate = getMonthlyRate();
+            const meses = getMeses();
+            const aporte = aporteMode === 'fijo' ? (parseFloat($('aporte').value) || 0) : aportesVariables;
+            const retVal = retiroMode === 'variable' ? retirosVariables : (parseFloat($('retiro-val')?.value) || 0);
+
+            if (!cap0 || cap0 <= 0 || !meses || meses <= 0) { clearResults(); return; }
+
+            const sim = runSim(cap0, rate, meses, aporte, retiroMode, retVal, capFreq);
+            const { capitalFinal, totalAportes, totalRetiros, rows } = sim;
+
+            // Validación: mostrar mensaje no bloqueante si retiros solicitados exceden el capital disponible
+            try {
+                let retiroWarningMsg = '';
+                if (retiroMode === 'monto' && typeof retVal === 'number' && retVal > 0) {
+                    const bad = rows.find(r => (retVal || 0) > (r.capitalInicio || 0));
+                    if (bad) {
+                        retiroWarningMsg = `Atención: en el mes ${bad.mes} el retiro solicitado (${fmt(retVal)}) excede el capital disponible. Máx disponible: ${fmt(bad.capitalInicio)}.`;
+                    }
+                } else if (retiroMode === 'variable' && Array.isArray(retVal) && retVal.length > 0) {
+                    const idx = rows.findIndex((r, i) => ((retVal[i] || 0) > (r.capitalInicio || 0)));
+                    if (idx !== -1) {
+                        const requested = retVal[idx] || 0;
+                        const available = rows[idx].capitalInicio || 0;
+                        retiroWarningMsg = `Atención: en el mes ${rows[idx].mes} el retiro solicitado (${fmt(requested)}) excede el capital disponible. Máx disponible: ${fmt(available)}.`;
+                    }
+                }
+
+                // Mostrar advertencia junto al control correspondiente (no usar alert para no bloquear la edición)
+                if ($('retiro-status')) {
+                    $('retiro-status').textContent = retiroWarningMsg || '';
+                }
+                if (retiroMode === 'variable' && $('retiro-var-status')) {
+                    // Mostrar total pedidos + posible advertencia
+                    const totalRequested = Array.isArray(retVal) ? retVal.reduce((a, b) => a + (parseFloat(b) || 0), 0) : 0;
+                    $('retiro-var-status').textContent = totalRequested > 0 ? `Total retiros proyectados: ${fmtShort(totalRequested)}` : 'Sin retiros configurados';
+                    if (retiroWarningMsg) $('retiro-var-status').textContent += ' · ' + retiroWarningMsg;
+                }
+            } catch (e) {
+                console.warn('Validación de retiros falló:', e);
+            }
+            const ganancia = capitalFinal - cap0 - totalAportes + totalRetiros;
+            const mult = cap0 > 0 ? (capitalFinal / cap0) : 0;
+            const rentAcum = cap0 > 0 ? ((capitalFinal - cap0 - totalAportes + totalRetiros) / cap0 * 100) : 0;
+
+            // Results
+            const plazoText = plazoMode === 'meses'
+                ? `${meses} mes${meses === 1 ? '' : 'es'}`
+                : `${meses} meses (${getMeses() / 12} año${getMeses() / 12 === 1 ? '' : 's'})`;
+            $('res-headline').textContent = `En ${plazoText}, tu capital proyectado sería de`;
+            $('res-main').textContent = fmtShort(capitalFinal);
+            $('res-mult').textContent = `Multiplicaste tu capital inicial por x${mult.toFixed(2)}`;
+            $('st-inicial').textContent = fmt(cap0);
+            $('st-final').textContent = fmt(capitalFinal);
+            $('st-ganancia').textContent = fmt(Math.max(0, ganancia));
+            $('st-aportes').textContent = fmt(totalAportes);
+            $('st-retiros').textContent = fmt(totalRetiros);
+            $('st-rentabilidad').textContent = rentAcum.toFixed(1) + '%';
+
+            // Charts
+            updateChartGrowth(rows, cap0);
+            updateChartCompare(rows, cap0);
+            updateChartDonut(cap0, totalAportes, Math.max(0, ganancia));
+
+            // Comparison box values
+            const scenarios = [[2, 'cmp-conservador'], [5, 'cmp-moderado'], [10, 'cmp-agresivo']];
+            scenarios.forEach(([pct, id]) => {
+                const s = runSim(cap0, pct / 100, meses, aporte, retiroMode, retVal, capFreq);
+                $(id).textContent = fmtShort(s.capitalFinal);
+            });
+
+            // Update selected scenarios chart if any selected
+            updateChartScenarios(cap0, meses, aporte, retVal);
+
+            // Table
+            lastRows = rows;
+            const COLLAPSED_ROWS = 6;
+            renderTable(rows, tableExpanded ? rows.length : Math.min(COLLAPSED_ROWS, rows.length));
+        }
+
+        // ── CHART 1: CRECIMIENTO ──
+        function updateChartGrowth(rows, cap0) {
+            const labels = ['M0', ...rows.map(r => `M${r.mes}`)];
+            const totalCap = [cap0, ...rows.map(r => r.capital)];
+            let accAp = 0;
+            const aportesAcc = [cap0, ...rows.map(r => { accAp += r.aporte; return cap0 + accAp; })];
+            const gainLine = [0, ...rows.map((r, i) => Math.max(0, r.capital - aportesAcc[i + 1]))];
+
+            if (chartGrowth) chartGrowth.destroy();
+            const ctx = $('chartGrowth').getContext('2d');
+            const gradGold = ctx.createLinearGradient(0, 0, 0, 300);
+            gradGold.addColorStop(0, 'rgba(201,152,74,0.4)');
+            gradGold.addColorStop(1, 'rgba(201,152,74,0.0)');
+            const gradVio = ctx.createLinearGradient(0, 0, 0, 300);
+            gradVio.addColorStop(0, 'rgba(107,63,160,0.35)');
+            gradVio.addColorStop(1, 'rgba(107,63,160,0.0)');
+            const gradGreen = ctx.createLinearGradient(0, 0, 0, 300);
+            gradGreen.addColorStop(0, 'rgba(125,211,168,0.25)');
+            gradGreen.addColorStop(1, 'rgba(125,211,168,0.0)');
+
+            chartGrowth = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Capital total',
+                            data: totalCap,
+                            borderColor: '#C9984A',
+                            backgroundColor: gradGold,
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2.5,
+                            pointRadius: rows.length > 36 ? 0 : 3,
+                            pointBackgroundColor: '#C9984A',
+                            pointHoverRadius: 6,
+                            pointHoverBackgroundColor: '#E8B86D'
+                        },
+                        {
+                            label: 'Aportes acumulados',
+                            data: aportesAcc,
+                            borderColor: 'rgba(107,63,160,0.9)',
+                            backgroundColor: gradVio,
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            borderDash: [4, 4]
+                        },
+                        {
+                            label: 'Ganancia acumulada',
+                            data: gainLine,
+                            borderColor: '#7DD3A8',
+                            backgroundColor: gradGreen,
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            borderDash: [2, 3]
+                        }
+                    ]
+                },
+                options: baseChartOptions()
+            });
+        }
+
+        // ── CHART 2: COMPARACIÓN CON VS SIN INTERÉS ──
+        function updateChartCompare(rows, cap0) {
+            const labels = ['M0', ...rows.map(r => `M${r.mes}`)];
+            const withComp = [cap0, ...rows.map(r => r.capital)];
+            let accAp = 0;
+            const sinComp = [cap0, ...rows.map(r => { accAp += r.aporte; return cap0 + accAp; })];
+
+            if (chartCompare) chartCompare.destroy();
+            const ctx = $('chartCompare').getContext('2d');
+            const gradGold = ctx.createLinearGradient(0, 0, 0, 300);
+            gradGold.addColorStop(0, 'rgba(201,152,74,0.3)');
+            gradGold.addColorStop(1, 'rgba(201,152,74,0.0)');
+
+            chartCompare = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Con interés compuesto',
+                            data: withComp,
+                            borderColor: '#C9984A',
+                            backgroundColor: gradGold,
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2.5,
+                            pointRadius: rows.length > 36 ? 0 : 3,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#C9984A',
+                            pointHoverBackgroundColor: '#E8B86D'
+                        },
+                        {
+                            label: 'Sin interés (crecimiento lineal)',
+                            data: sinComp,
+                            borderColor: '#A0C4FF',
+                            backgroundColor: 'rgba(160,196,255,0.07)',
+                            fill: true,
+                            tension: 0.1,
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            borderDash: [6, 4]
+                        }
+                    ]
+                },
+                options: baseChartOptions()
+            });
+        }
+
+        // ── CHART 3: DONUT DISTRIBUCIÓN FINAL ──
+        function updateChartDonut(capInicial, aportes, ganancia) {
+            if (chartDonut) chartDonut.destroy();
+
+            const hasData = (capInicial + aportes + ganancia) > 0;
+            const data = hasData
+                ? [capInicial, aportes > 0 ? aportes : 0, ganancia > 0 ? ganancia : 0].filter(v => v > 0)
+                : [1];
+            const labels = hasData
+                ? (['Capital inicial', aportes > 0 ? 'Aportes' : null, ganancia > 0 ? 'Ganancia' : null].filter(Boolean))
+                : ['Sin datos'];
+            const colors = hasData
+                ? (['#C9984A', aportes > 0 ? '#6B3FA0' : null, ganancia > 0 ? '#7DD3A8' : null].filter(Boolean))
+                : ['rgba(107,63,160,0.3)'];
+
+            const ctx = $('chartDonut').getContext('2d');
+            chartDonut = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{
+                        data,
+                        backgroundColor: colors,
+                        borderColor: 'rgba(26,13,46,0.8)',
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: 'rgba(245,240,255,0.7)',
+                                font: { family: 'Raleway', size: 12 },
+                                usePointStyle: true,
+                                pointStyleWidth: 10,
+                                padding: 20
+                            }
+                        },
+                        tooltip: tooltipConfigDonut()
+                    }
+                }
+            });
+        }
+
+        // ── CHART 4: COMPARACIÓN POR RENTABILIDAD ──
+        // ── CHART: COMPARACIÓN DE ESCENARIOS (multi-select) ──
+        function toggleScenarioChart(name, pct, color) {
+            const boxId = `cmp-box-${name}`;
+            const box = $(boxId);
+
+            if (selectedScenarios[name]) {
+                delete selectedScenarios[name];
+                box.classList.remove('selected');
+            } else {
+                if (Object.keys(selectedScenarios).length >= 4) return;
+                const cap0 = parseFloat($('capital').value) || 0;
+                const meses = getMeses();
+                const aporte = aporteMode === 'fijo' ? (parseFloat($('aporte').value) || 0) : aportesVariables;
+                const retVal = retiroMode === 'variable' ? retirosVariables : (parseFloat($('retiro-val')?.value) || 0);
+                if (!cap0 || !meses) return;
+                const sim = runSim(cap0, pct / 100, meses, aporte, retiroMode, retVal, capFreq);
+                const prettyName = name.charAt(0).toUpperCase() + name.slice(1);
+                selectedScenarios[name] = { pct, color, rows: sim.rows, label: `${prettyName} (${pct}% mensual)` };
+                box.classList.add('selected');
+            }
+            renderChartScenarios();
+        }
+
+        function onCustomScPctChange() {
+            // Recalcular si ya está seleccionado el personalizado
+            if (selectedScenarios['custom-sc']) {
+                const pct = parseFloat($('custom-sc-pct').value);
+                if (!pct || pct <= 0) return;
+                const cap0 = parseFloat($('capital').value) || 0;
+                const meses = getMeses();
+                const aporte = aporteMode === 'fijo' ? (parseFloat($('aporte').value) || 0) : aportesVariables;
+                const retVal = retiroMode === 'variable' ? retirosVariables : (parseFloat($('retiro-val')?.value) || 0);
+                if (!cap0 || !meses) return;
+                const sim = runSim(cap0, pct / 100, meses, aporte, retiroMode, retVal, capFreq);
+                selectedScenarios['custom-sc'].pct = pct;
+                selectedScenarios['custom-sc'].rows = sim.rows;
+                selectedScenarios['custom-sc'].label = `Personalizado (${pct}% mensual)`;
+                $('cmp-custom-sc').textContent = fmtShort(sim.capitalFinal);
+                renderChartScenarios();
+            } else {
+                // Actualizar el valor mostrado sin agregar al gráfico
+                const pct = parseFloat($('custom-sc-pct').value);
+                if (!pct || pct <= 0) { $('cmp-custom-sc').textContent = '—'; return; }
+                const cap0 = parseFloat($('capital').value) || 0;
+                const meses = getMeses();
+                const aporte = aporteMode === 'fijo' ? (parseFloat($('aporte').value) || 0) : aportesVariables;
+                const retVal = retiroMode === 'variable' ? retirosVariables : (parseFloat($('retiro-val')?.value) || 0);
+                if (!cap0 || !meses) return;
+                const sim = runSim(cap0, pct / 100, meses, aporte, retiroMode, retVal, capFreq);
+                $('cmp-custom-sc').textContent = fmtShort(sim.capitalFinal);
+            }
+        }
+
+        function toggleCustomScenario() {
+            const box = $('cmp-box-custom-sc');
+            const pct = parseFloat($('custom-sc-pct').value);
+
+            if (selectedScenarios['custom-sc']) {
+                delete selectedScenarios['custom-sc'];
+                box.classList.remove('selected');
+                renderChartScenarios();
+                return;
+            }
+            if (!pct || pct <= 0) {
+                $('custom-sc-pct').focus();
+                return;
+            }
+            if (Object.keys(selectedScenarios).length >= 4) return;
+            const cap0 = parseFloat($('capital').value) || 0;
+            const meses = getMeses();
+            const aporte = aporteMode === 'fijo' ? (parseFloat($('aporte').value) || 0) : aportesVariables;
+            const retVal = retiroMode === 'variable' ? retirosVariables : (parseFloat($('retiro-val')?.value) || 0);
+            if (!cap0 || !meses) return;
+            const sim = runSim(cap0, pct / 100, meses, aporte, retiroMode, retVal, capFreq);
+            selectedScenarios['custom-sc'] = { pct, color: '#B8A0FF', rows: sim.rows, label: `Personalizado (${pct}% mensual)` };
+            $('cmp-custom-sc').textContent = fmtShort(sim.capitalFinal);
+            box.classList.add('selected');
+            renderChartScenarios();
+        }
+
+        function updateChartScenarios(cap0, meses, aporte, retVal) {
+            // Recalcular los escenarios seleccionados con los nuevos parámetros
+            Object.keys(selectedScenarios).forEach(name => {
+                const { pct, color, label } = selectedScenarios[name];
+                const sim = runSim(cap0, pct / 100, meses, aporte, retiroMode, retVal, capFreq);
+                selectedScenarios[name].rows = sim.rows;
+            });
+            renderChartScenarios();
+        }
+
+        function renderChartScenarios() {
+            if (chartScenarios) { chartScenarios.destroy(); chartScenarios = null; }
+
+            const keys = Object.keys(selectedScenarios);
+            if (keys.length === 0) return;
+
+            const firstRows = selectedScenarios[keys[0]].rows;
+            const labels = ['M0', ...firstRows.map(r => `M${r.mes}`)];
+            const cap0 = firstRows.length ? firstRows[0].capitalInicio : 0;
+
+            const datasets = keys.map(name => {
+                const sc = selectedScenarios[name];
+                return {
+                    label: sc.label,
+                    data: [cap0, ...sc.rows.map(r => r.capital)],
+                    borderColor: sc.color,
+                    backgroundColor: 'transparent',
+                    fill: false,
+                    tension: 0.4,
+                    borderWidth: 2.5,
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    pointHoverBackgroundColor: sc.color
+                };
+            });
+
+            const ctx = $('chartScenarios').getContext('2d');
+            chartScenarios = new Chart(ctx, {
+                type: 'line',
+                data: { labels, datasets },
+                options: baseChartOptions()
+            });
+        }
+
+        // ── TABLE ──
+        const COLLAPSED_ROWS = 6;
+        function renderTable(rows, limit) {
+            const tbody = $('table-body');
+            tbody.innerHTML = '';
+            rows.slice(0, limit).forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+      <td>Mes ${r.mes}</td>
+      <td>${fmt(r.capitalInicio)}</td>
+      <td class="td-gain">${r.ganancia > 0 ? '+' + fmt(r.ganancia) : fmt(r.ganancia)}</td>
+      <td>${r.aporte > 0 ? fmt(r.aporte) : '—'}</td>
+      <td class="${r.retiro > 0 ? 'td-ret' : ''}">${r.retiro > 0 ? fmt(r.retiro) : '—'}</td>
+      <td>${fmt(r.capital)}</td>`;
+                tbody.appendChild(tr);
+            });
+            const btn = $('toggle-table');
+            if (rows.length <= COLLAPSED_ROWS) {
+                btn.style.display = 'none';
+            } else {
+                btn.style.display = '';
+                btn.textContent = tableExpanded ? 'Ver menos ▴' : `Ver evolución completa (${rows.length} meses) ▾`;
+            }
+        }
+
+        function toggleTable() {
+            tableExpanded = !tableExpanded;
+            calculate();
+        }
+
+        // ── CHIPS ──
+        function setupChips(containerId, inputId, parseAsFloat = false) {
+            document.querySelectorAll(`#${containerId} .chip`).forEach(chip => {
+                chip.addEventListener('click', () => {
+                    document.querySelectorAll(`#${containerId} .chip`).forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    const v = parseAsFloat ? parseFloat(chip.dataset.val) : parseInt(chip.dataset.val);
+                    $(inputId).value = v;
+                    calculate();
+                });
+            });
+        }
+        setupChips('chips-capital', 'capital');
+        setupChips('chips-rent', 'rentabilidad', true);
+        setupChips('chips-plazo', 'plazo');
+        setupChips('chips-aporte', 'aporte');
+
+        // ── INPUT LISTENERS ──
+        ['capital', 'rentabilidad', 'plazo', 'aporte', 'retiro-val'].forEach(id => {
+            const el = $(id);
+            if (!el) return;
+            ['input', 'change', 'keyup'].forEach(ev => el.addEventListener(ev, () => {
+                const chipMap = {
+                    'capital': 'chips-capital',
+                    'rentabilidad': 'chips-rent',
+                    'plazo': 'chips-plazo',
+                    'aporte': 'chips-aporte'
+                };
+                const groupId = chipMap[id];
+                if (groupId) {
+                    const chipVal = parseFloat(el.value);
+                    const chips = document.querySelectorAll(`#${groupId} .chip`);
+                    chips.forEach(c => {
+                        const cv = parseFloat(c.dataset.val);
+                        if (Math.abs(cv - chipVal) < 0.001) c.classList.add('active');
+                        else c.classList.remove('active');
+                    });
+                }
+                calculate();
+            }));
+        });
+
+        // ── CLEAR RESULTS ──
+        function clearResults() {
+            lastRows = [];
+            $('table-body').innerHTML = '';
+            $('toggle-table').textContent = 'Ver evolución completa ▾';
+            $('toggle-table').style.display = '';
+
+            $('res-headline').textContent = 'Ingresá tus valores para ver la proyección';
+            $('res-main').textContent = '—';
+            $('res-mult').textContent = '';
+            $('st-inicial').textContent = '—';
+            $('st-final').textContent = '—';
+            $('st-ganancia').textContent = '—';
+            $('st-aportes').textContent = '—';
+            $('st-retiros').textContent = '—';
+            $('st-rentabilidad').textContent = '—';
+
+            ['cmp-conservador', 'cmp-moderado', 'cmp-agresivo', 'cmp-custom-sc'].forEach(id => { if($(id)) $(id).textContent = '—'; });
+
+            if (chartGrowth) { chartGrowth.destroy(); chartGrowth = null; }
+            if (chartCompare) { chartCompare.destroy(); chartCompare = null; }
+            if (chartDonut) { chartDonut.destroy(); chartDonut = null; }
+            if (chartScenarios) { chartScenarios.destroy(); chartScenarios = null; }
+
+            // Limpiar donut vacío
+            updateChartDonut(0, 0, 0);
+        }
+
+        // ── RESET ──
+        function resetAll() {
+            $('capital').value = '';
+            $('rentabilidad').value = '';
+            $('plazo').value = '';
+            $('aporte').value = '';
+            if ($('retiro-val')) $('retiro-val').value = '';
+
+            rentMode = 'mensual';
+            plazoMode = 'meses';
+            retiroMode = 'reinvertir';
+            capFreq = 1;
+            tableExpanded = false;
+            aporteMode = 'fijo';
+            aportesVariables = [];
+            $('aporte-var-status').textContent = '';
+            lastRows = [];
+            selectedScenarios = {};
+
+            $('btn-mensual').classList.add('active'); $('btn-anual').classList.remove('active');
+            $('btn-meses').classList.add('active'); $('btn-años').classList.remove('active');
+            $('btn-aporte-fijo').classList.add('active'); $('btn-aporte-var').classList.remove('active');
+            $('wrap-aporte-fijo').style.display = 'block'; $('wrap-aporte-var').style.display = 'none';
+            $('plazo-prefix').textContent = 'MES';
+
+            const plazoChips = document.querySelectorAll('#chips-plazo .chip');
+            const pVals = [6, 12, 24, 36, 60], pLabels = ['6 meses', '12 meses', '24 meses', '36 meses', '60 meses'];
+            plazoChips.forEach((c, i) => { c.dataset.val = pVals[i]; c.textContent = pLabels[i]; c.classList.remove('active'); });
+
+            ['reinvertir', 'monto', 'pct', 'variable'].forEach(k => $('rb-' + k).classList.toggle('active', k === 'reinvertir'));
+            $('retiro-input-wrap').style.display = 'none';
+            $('retiro-var-wrap').style.display = 'none';
+            if ($('retiro-var-status')) $('retiro-var-status').textContent = '';
+
+            ['mensual', 'trimestral', 'semestral', 'anual'].forEach(id => {
+                const vals = { mensual: 1, trimestral: 3, semestral: 6, anual: 12 };
+                $('cap-' + id).classList.toggle('active', vals[id] === 1);
+            });
+
+            // Reset scenario boxes
+            ['cmp-box-conservador', 'cmp-box-moderado', 'cmp-box-agresivo', 'cmp-box-custom-sc'].forEach(id => {
+                if($(id)) $(id).classList.remove('selected');
+            });
+            if ($('custom-sc-pct')) $('custom-sc-pct').value = '';
+            if ($('cmp-custom-sc')) $('cmp-custom-sc').textContent = '—';
+
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+
+            clearResults();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ── PRINT: Mes a mes ──
+        function printPDF() {
+            if (!lastRows || lastRows.length === 0) {
+                alert('Primero ingresá tus valores para generar la proyección.');
+                return;
+            }
+            const cap0 = parseFloat($('capital').value) || 0;
+            const rentVal = parseFloat($('rentabilidad').value) || 0;
+            const plazoVal = $('plazo').value;
+            const plazoLabel = plazoMode === 'meses' ? `${plazoVal} meses` : `${plazoVal} años`;
+            
+            // Obtener valores de los elementos del DOM
+            const stFinal = $('st-final').textContent;
+            const stGanancia = $('st-ganancia').textContent;
+            const stAportes = $('st-aportes').textContent;
+            const stRetiros = $('st-retiros').textContent;
+            const stRent = $('st-rentabilidad').textContent;
+
+            let bodyRows = '';
+            lastRows.forEach(r => {
+                const gainCell = r.ganancia > 0 ? `<span style="color:#1a7a4a">+${fmt(r.ganancia)}</span>` : fmt(r.ganancia);
+                const retCell = r.retiro > 0 ? `<span style="color:#a33">${fmt(r.retiro)}</span>` : '—';
+                bodyRows += `<tr>
+                    <td style="text-align:left;font-weight:600;color:#5a3a8a">Mes ${r.mes}</td>
+                    <td>${fmt(r.capitalInicio)}</td>
+                    <td>${gainCell}</td>
+                    <td>${r.aporte > 0 ? fmt(r.aporte) : '—'}</td>
+                    <td>${retCell}</td>
+                    <td style="font-weight:600">${fmt(r.capital)}</td>
+                </tr>`;
+            });
+
+            const win = window.open('', '_blank');
+            if (!win) {
+                alert('No se pudo abrir la ventana de impresión. Permití ventanas emergentes o probá con otro navegador.');
+                return;
+            }
+            win.document.write(`<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Proyección mes a mes — Ani Franza M.</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 32px; color: #1a0d2e; }
+  h1 { font-size: 1.3rem; margin-bottom: 4px; color: #3D1A6E; }
+  .sub { font-size: 12px; color: #666; margin-bottom: 20px; }
+  .summary-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 24px; }
+  .summary-card { background: #f5f0ff; border: 1px solid #ddd; border-radius: 10px; padding: 12px 14px; }
+  .summary-label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 5px; }
+  .summary-value { font-size: 1.1rem; font-weight: 700; color: #3D1A6E; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  thead { background: #3D1A6E; }
+  thead th { padding: 10px 14px; text-align: right; color: #fff; font-size: 11px;
+             text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+  thead th:first-child { text-align: left; }
+  tbody tr:nth-child(even) { background: #f5f0ff; }
+  tbody td { padding: 9px 14px; text-align: right; border-bottom: 1px solid #ddd; font-size: 13px; }
+  tbody td:first-child { text-align: left; }
+  .footer { margin-top: 20px; font-size: 11px; color: #999; }
+  @media print { body { margin: 16px; } }
+</style>
+</head>
+<body>
+<h1>Proyección mes a mes — Interés compuesto</h1>
+<div class="sub">Capital inicial: ${fmt(cap0)} · Rentabilidad: ${rentVal}% ${rentMode} · Plazo: ${plazoLabel} · Aportes: ${aporteMode === 'fijo' ? fmt(parseFloat($('aporte').value)||0) + ' / mes' : 'Variables'}</div>
+<div class="summary-grid">
+  <div class="summary-card"><div class="summary-label">Capital inicial</div><div class="summary-value">${fmt(cap0)}</div></div>
+  <div class="summary-card"><div class="summary-label">Capital final</div><div class="summary-value">${stFinal}</div></div>
+  <div class="summary-card"><div class="summary-label">Ganancia estimada</div><div class="summary-value">${stGanancia}</div></div>
+  <div class="summary-card"><div class="summary-label">Aportes totales</div><div class="summary-value">${stAportes}</div></div>
+  <div class="summary-card"><div class="summary-label">Retiros totales</div><div class="summary-value">${stRetiros}</div></div>
+  <div class="summary-card"><div class="summary-label">Rentabilidad acumulada</div><div class="summary-value">${stRent}</div></div>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th style="text-align:left">Mes</th>
+      <th>Capital al inicio</th>
+      <th>Ganancia del mes</th>
+      <th>Aporte</th>
+      <th>Retiro</th>
+      <th>Capital final</th>
+    </tr>
+  </thead>
+  <tbody>${bodyRows}</tbody>
+</table>
+<div class="footer">Herramienta educativa · Ani Franza M. — Los resultados no garantizan ganancias futuras.</div>
+<script>window.onload = function(){ window.print(); }<\/script>
+</body>
+</html>`);
+            win.document.close();
+        }
+
+        // ── GUIDE TOGGLE ──
+        function toggleGuide() {
+            const body = $('guide-body');
+            const icon = $('guide-icon');
+            body.classList.toggle('visible');
+            icon.classList.toggle('open');
+            icon.textContent = body.classList.contains('visible') ? '▴' : '▾';
+        }
+
+        // ── INIT ──
+        clearResults();
+    </script>
+
+    <!-- FLOATING RESET BUTTON -->
+    <button class="fab-reset" onclick="resetAll()" title="Reiniciar simulación">↺</button>
+    <div class="fab-reset-tooltip">Reiniciar simulación</div>
+
+    <!-- MODAL APORTES VARIABLES -->
+    <div id="modal-aportes" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Configurar Aportes Variables</h3>
+                <button class="close-modal" onclick="closeAportesModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.85rem; color: var(--blanco-e); opacity: 0.8; margin-bottom: 1rem;">Ingresá el aporte para cada mes. Podés dejar en 0 los meses donde no aportes.</p>
+                <div id="aportes-grid" class="aportes-grid">
+                    <!-- Generado por JS -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="save-aportes-button" class="btn-primary" style="width:100%" onclick="saveAportesModal()">Guardar Aportes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL RETIROS VARIABLES -->
+    <div id="modal-retiros" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Configurar Retiros Variables</h3>
+                <button class="close-modal" onclick="closeRetirosModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.85rem; color: var(--blanco-e); opacity: 0.8; margin-bottom: 1rem;">Ingresá el retiro para cada mes. Podés dejar en 0 los meses sin retiro.</p>
+                <div id="retiros-grid" class="aportes-grid">
+                    <!-- Generado por JS -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="save-retiros-button" class="btn-primary" style="width:100%" onclick="saveRetirosModal()">Guardar Retiros</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
